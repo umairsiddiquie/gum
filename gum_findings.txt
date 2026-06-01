@@ -1,0 +1,52 @@
+GUM Findings for 47 Tuc Membership Selection
+===========================================
+
+This technical documentation describes a statistical approach for isolating members of the 47 Tucanae star cluster from foreground and background stellar populations using a Gaussian Universal Model (GUM) workflow. The demonstration focuses on proper motion in right ascension, mu_alpha_star, as a one-dimensional kinematic filter.
+
+Summary
+-------
+
+The method separates stars into three broad populations:
+
+1. Milky Way field stars, which act as foreground contaminants.
+2. 47 Tucanae cluster members, which are the target population.
+3. Small Magellanic Cloud (SMC) stars, which form a background population.
+
+The model fits three Gaussian components to the distribution of mu_alpha_star. The resulting component assignments and probabilities can then be used to select likely 47 Tuc members for additional scientific analysis.
+
+Implementation Details
+----------------------
+
+Library:
+    sklearn.mixture.GaussianMixture
+
+Input data:
+    Proper motion in right ascension only: mu_alpha_star.
+
+Number of components:
+    3
+
+Component identities:
+    - Milky Way contaminants
+    - 47 Tuc target cluster members
+    - SMC background population
+
+Methodology:
+    1. Apply a three-component Gaussian mixture model to the mu_alpha_star distribution.
+    2. Extract the fitted means, dispersions, and component weights.
+    3. Use the model responsibilities from predict_proba to estimate membership probabilities.
+    4. Label stars according to the component with the highest posterior responsibility, while retaining probabilities for threshold-based selection.
+    5. Validate the classification by checking whether the groups remain distinct in independent quantities such as mu_delta.
+    6. Use classified members in later filtering steps, such as spatial-density maps, isochrone filtering, and color-color diagram checks.
+
+Context
+-------
+
+The GUM step fits within a sequential stellar-sample refinement workflow:
+
+    Isochrone-based filtering -> Proper-motion filtering -> Color-color diagram filtering -> Spatial and astrophysical validation
+
+Key Finding
+-----------
+
+A mu_alpha_star-based Gaussian mixture model can effectively separate the three simulated populations when their kinematic signatures differ enough. However, a robust real-data analysis should validate the result with additional observables, especially proper motion in declination, mu_delta.
